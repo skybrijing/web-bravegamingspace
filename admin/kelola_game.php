@@ -2,7 +2,7 @@
 session_start();
 
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../config/koneksi.php';
+require_once __DIR__ . '/../app/config/koneksi.php';
 
 // ===================== SETUP DATABASE =====================
 $conn->query("

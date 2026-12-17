@@ -3,7 +3,7 @@
 $host = "localhost";
 $user = "root";
 $password = "";
-$database = "db_brave_gaming_space";
+$database = "bravegamingspace";
 $port = 3306;
 
 $conn = new mysqli(

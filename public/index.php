@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . "/config/koneksi.php";
-require_once __DIR__ . "/config/pengaturan_vip.php";
-require_once __DIR__ . '/config/pengaturan_perawatan.php';
+require_once __DIR__ . "/../app/config/koneksi.php";
+require_once __DIR__ . "/../app/config/pengaturan_vip.php";
+require_once __DIR__ . '/../app/config/pengaturan_perawatan.php';
 
 
 $infoPerawatan = getInfoPerawatanPelanggan($conn);
@@ -75,7 +75,7 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
       }
     </script>
 
-    <link rel="stylesheet" href="style.css?v=20261016">
+    <link rel="stylesheet" href="css/style.css?v=20261016">
     <style>
 
         *, *::before, *::after{box-sizing:border-box}

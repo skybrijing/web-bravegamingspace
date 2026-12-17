@@ -2,7 +2,7 @@
 session_start();
 
 require_once "auth.php";
-require_once "../config/koneksi.php";
+require_once "../app/config/koneksi.php";
 
 $total = $conn->query("SELECT COUNT(*) AS jumlah FROM perangkat")->fetch_assoc()['jumlah'];
 $tersedia = $conn->query("SELECT COUNT(*) AS jumlah FROM perangkat WHERE status = 'Tersedia'")->fetch_assoc()['jumlah'];

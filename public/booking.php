@@ -1,10 +1,10 @@
 <?php
 session_start();
 
-require_once __DIR__ . '/config/koneksi.php';
-require_once __DIR__ . '/config/booking_init.php';
-require_once __DIR__ . '/admin/harga.php';   // rupiah(), hitungBiayaSesi()
-require_once __DIR__ . '/config/pengaturan_vip.php';
+require_once __DIR__ . '/../app/config/koneksi.php';
+require_once __DIR__ . '/../app/config/booking_init.php';
+require_once __DIR__ . '/../admin/harga.php';   // rupiah(), hitungBiayaSesi()
+require_once __DIR__ . '/../app/config/pengaturan_vip.php';
 
 date_default_timezone_set('Asia/Jakarta');
 

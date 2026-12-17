@@ -1,0 +1,18 @@
+# Aktifkan rewrite engine
+RewriteEngine On
+RewriteBase /
+
+# 1) Blokir akses langsung ke folder sensitif (opsional tapi disarankan)
+RewriteRule ^(app|database)(/.*)?$ - [F,L]
+
+# 2) Kecualikan /admin dari rewrite — biarkan Apache menyajikan file aslinya
+RewriteRule ^admin(/.*)?$ - [L]
+
+# 3) Kalau request sudah mengarah ke /public, jangan di-rewrite lagi (cegah loop)
+RewriteRule ^public(/.*)?$ - [L]
+
+# 4) Request root "/" arahkan ke public/
+RewriteRule ^$ public/ [L]
+
+# 5) Semua request lain (frontend) di-rewrite ke public/
+RewriteRule ^(.*)$ public/$1 [L]

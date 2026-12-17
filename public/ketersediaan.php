@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . "/config/koneksi.php";
-require_once __DIR__ . '/config/pengaturan_perawatan.php';
+require_once __DIR__ . "/../app/config/koneksi.php";
+require_once __DIR__ . '/../app/config/pengaturan_perawatan.php';
 
 
 $infoPerawatan = getInfoPerawatanPelanggan($conn);
@@ -80,7 +80,7 @@ foreach ($perJenis as $jenis => $list) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ketersediaan Perangkat | Brave Gaming Space</title>
-<link rel="stylesheet" href="style.css?v=20261016">
+<link rel="stylesheet" href="css/style.css?v=20261016">
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script>

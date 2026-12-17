@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . "/config/koneksi.php";
-require_once __DIR__ . "/config/pengaturan_vip.php";
+require_once __DIR__ . "/../app/config/koneksi.php";
+require_once __DIR__ . "/../app/config/pengaturan_vip.php";
 
 $navActive = 'menu';
 $navBase   = '';

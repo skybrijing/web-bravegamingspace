@@ -2,9 +2,9 @@
 session_start();
 
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/../config/koneksi.php';
+require_once __DIR__ . '/../app/config/koneksi.php';
 require_once __DIR__ . '/harga.php';
-require_once __DIR__ . '/../config/pengaturan_perawatan.php';
+require_once __DIR__ . '/../app/config/pengaturan_perawatan.php';
 
 date_default_timezone_set('Asia/Jakarta');
 
