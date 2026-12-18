@@ -588,6 +588,34 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
             .kontak-card strong{ font-size: 8px !important; }
             .kontak-card span{ font-size: 6px !important; }
         }
+
+        .hg-hemat-row {
+    list-style: none !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-direction: row !important;
+    text-align: center !important;
+    border-bottom: none !important;
+    padding: 8px 0 !important;
+    width: 100%;
+}
+.hg-hemat-row .hg-hemat {
+    margin: 0 auto !important;
+    display: inline-block !important;
+    text-align: center !important;
+}
+@media (max-width:768px) {
+    .hg-rows li.hg-hemat-row {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    .hg-rows li.hg-hemat-row .hg-hemat {
+        align-self: center !important;
+        margin: 0 auto !important;
+    }
+}
     </style>
 </head>
 
@@ -677,7 +705,7 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
 
 <!-- ✅ MENU VISUAL (EMOJI BESAR & CENTER, NO IMAGE) -->
 <section id="menu" class="section menu-section fade-in-section">
-    <h2>Menu Andalan Kami</h2>
+    <h2 class="text-2xl md:text-3xl font-bold mb-3 text-white">Menu Andalan Kami</h2>
     <p class="section-desc">
         Temani sesi gaming kamu dengan camilan dan hidangan favorit para gamer.
         Pesan langsung ke kru kami di lokasi!
@@ -688,7 +716,7 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
         <article class="highlight-card menu-item-1">
             <div class="menu-emoji">🍛</div>
             <div class="highlight-content">
-                <h3>Nasi Goreng Special</h3>
+                <h3>Nasi Karage</h3>
                 <span class="highlight-price">Rp 20.000</span>
             </div>
         </article>
@@ -696,7 +724,7 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
         <article class="highlight-card menu-item-2">
             <div class="menu-emoji">🍜</div>
             <div class="highlight-content">
-                <h3>Mie Nyemek</h3>
+                <h3>MBG (Menu Budget Gamer)</h3>
                 <span class="highlight-price">Rp 16.000</span>
             </div>
         </article>
@@ -732,10 +760,10 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
 
 <!-- HARGA -->
 <section id="harga" class="section fade-in-section">
-    <h2>Informasi Harga</h2>
+    <h2 class="text-2xl md:text-3xl font-bold mb-3 text-white">Informasi Harga</h2>
 
     <div class="hg-lane">
-        <h3 class="hg-lane-title">Harga Reguler</h3>
+        <h3 class="hg-lane-title font-bold">Harga Reguler</h3>
         <div class="hg-grid">
             <article class="hg-card hg-card-pc">
                 <h4 class="hg-nama">PC Gaming</h4>
@@ -758,8 +786,11 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
                 <ul class="hg-rows">
                     <li><span>1 jam</span><strong>Rp10.000</strong></li>
                     <li><span>3 jam</span><strong>Rp25.000</strong></li>
+                    <li class="hg-hemat-row">
+                        <span class="hg-hemat">Hemat Rp5.000 untuk paket 3 jam</span>
+                    </li>
                 </ul>
-                <span class="hg-hemat">Hemat Rp5.000 untuk paket 3 jam</span>
+               
             </article>
 
             <article class="hg-card hg-card-ps5">
@@ -768,9 +799,14 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
                 <ul class="hg-rows">
                     <li><span>1 jam</span><strong>Rp20.000</strong></li>
                     <li><span>3 jam</span><strong>Rp45.000</strong></li>
-                </ul>
-                <span class="hg-hemat">1 jam hemat Rp10.000</span>
+                    <li class="hg-hemat-row">
+                        
                 <span class="hg-hemat">3 jam hemat Rp45.000</span>
+                    </li>
+                </ul>
+                
+             </li>
+            </ul> 
             </article>
         </div>
     </div>
@@ -784,7 +820,7 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
                 <p class="hg-jam">Jam promo: 16.00–19.00</p>
                 <ul class="hg-rows">
                     <li><span class="hg-jenis">PS4</span><strong>Rp7.000<small>/jam</small></strong></li>
-                    <li><span class="hg-jenis">PS5</span><strong>Rp15.000<small>/jam</small></strong></li>
+                   <!-- <li><span class="hg-jenis">PS5</span><strong>Rp15.000<small>/jam</small></strong></li> -->
                 </ul>
             </article>
 
@@ -795,8 +831,8 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
                 <ul class="hg-rows">
                     <li><span class="hg-jenis">PS4</span><strong>Rp5.000<small>/jam</small></strong></li>
                     <li><span class="hg-jenis">PS4 · Paket 6 jam</span><strong>Rp25.000</strong></li>
-                    <li><span class="hg-jenis">PS5</span><strong>Rp10.000<small>/jam</small></strong></li>
-                    <li><span class="hg-jenis">PS5 · Paket 6 jam</span><strong>Rp50.000</strong></li>
+                   <!-- <li><span class="hg-jenis">PS5</span><strong>Rp10.000<small>/jam</small></strong></li>
+                    <li><span class="hg-jenis">PS5 · Paket 6 jam</span><strong>Rp50.000</strong></li> -->
                 </ul>
             </article>
         </div>
@@ -812,9 +848,8 @@ if (!function_exists('tampilkanGame')) {
     function tampilkanGame($id, $judul, array $kategori, bool $accordion = false) {
         ?>
         <section id="<?= htmlspecialchars($id) ?>" class="section game-section fade-in-section">
-            <h2><?= htmlspecialchars($judul) ?></h2>
-            <input type="search" class="game-search" data-section="<?= htmlspecialchars($id) ?>"
-                   placeholder="Cari game <?= htmlspecialchars($judul) ?>..." aria-label="Cari game <?= htmlspecialchars($judul) ?>">
+            <h2 class="font-bold"><?= htmlspecialchars($judul) ?></h2>
+        
 
             <?php if (empty($kategori)): ?>
                 <p class="game-kosong">Daftar game segera hadir.</p>

@@ -91,11 +91,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (Exception $e) {
         $_SESSION['flash_error'] = $e->getMessage();
     }
-    header('Location: kelola_game.php');
+    // Pertahankan halaman saat ini setelah redirect
+    $pageRedirect = filter_input(INPUT_POST, 'page', FILTER_VALIDATE_INT) ?: 1;
+    header('Location: kelola_game.php?page=' . $pageRedirect);
     exit;
 }
 
-$qGames = $conn->query("SELECT * FROM katalog_game ORDER BY platform, kategori, nama");
+// ===================== PAGINATION =====================
+$perPage = 10;
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+if (!$page || $page < 1) $page = 1;
+
+// Hitung total data
+$totalData = (int) $conn->query("SELECT COUNT(*) AS total FROM katalog_game")->fetch_assoc()['total'];
+$totalPages = max(1, (int) ceil($totalData / $perPage));
+
+// Pastikan halaman tidak melebihi total
+if ($page > $totalPages) $page = $totalPages;
+
+$offset = ($page - 1) * $perPage;
+
+// Ambil data sesuai halaman
+$stmtGames = $conn->prepare("SELECT * FROM katalog_game ORDER BY platform, kategori, nama LIMIT ? OFFSET ?");
+$stmtGames->bind_param('ii', $perPage, $offset);
+$stmtGames->execute();
+$qGames = $stmtGames->get_result();
+
+// Nomor urut awal
+$noAwal = $offset + 1;
 
 // ✅ VARIABEL UNTUK MENANDAI MENU AKTIF DI SIDEBAR
 $activePage = 'game';
@@ -161,6 +184,7 @@ $activePage = 'game';
             <form method="post">
                 <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
                 <input type="hidden" name="aksi" value="<?= $editData ? 'edit' : 'tambah' ?>">
+                <input type="hidden" name="page" value="<?= (int)$page ?>">
                 <?php if ($editData): ?>
                     <input type="hidden" name="id" value="<?= (int)$editData['id'] ?>">
                 <?php endif; ?>
@@ -205,7 +229,7 @@ $activePage = 'game';
                         <?= $editData ? 'Perbarui Game' : 'Simpan Game' ?>
                     </button>
                     <?php if ($editData): ?>
-                        <a href="kelola_game.php" class="inline-flex items-center gap-2 bg-[#252932] hover:bg-[#303541] border border-[#303541] text-white font-semibold py-3 px-6 rounded-xl transition-all">
+                        <a href="kelola_game.php?page=<?= (int)$page ?>" class="inline-flex items-center gap-2 bg-[#252932] hover:bg-[#303541] border border-[#303541] text-white font-semibold py-3 px-6 rounded-xl transition-all">
                             Batal Edit
                         </a>
                     <?php endif; ?>
@@ -215,11 +239,20 @@ $activePage = 'game';
 
         <!-- TABEL DAFTAR GAME -->
         <div class="bg-[#1a1d25] border border-[#303541] rounded-xl p-5 md:p-6">
-            <h2 class="text-base font-bold mb-4 pb-3 border-b border-[#303541]">Daftar Katalog Game</h2>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 pb-3 border-b border-[#303541]">
+                <h2 class="text-base font-bold">Daftar Katalog Game</h2>
+                <span class="text-xs text-gray-400">
+                    Total <strong class="text-white"><?= $totalData ?></strong> game
+                    <?php if ($totalData > 0): ?>
+                        · Halaman <strong class="text-white"><?= $page ?></strong> dari <strong class="text-white"><?= $totalPages ?></strong>
+                    <?php endif; ?>
+                </span>
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[700px] text-sm">
                     <thead>
                         <tr class="text-[11px] uppercase tracking-wider text-gray-400 border-b border-[#303541]">
+                            <th class="text-left py-3 px-3 font-semibold" width="50">No</th>
                             <th class="text-left py-3 px-3 font-semibold" width="60">Gambar</th>
                             <th class="text-left py-3 px-3 font-semibold">Platform</th>
                             <th class="text-left py-3 px-3 font-semibold">Kategori</th>
@@ -231,10 +264,10 @@ $activePage = 'game';
                     <tbody>
                         <?php if ($qGames->num_rows === 0): ?>
                             <tr>
-                                <td colspan="6" class="text-center text-gray-500 italic py-10">Belum ada game yang ditambahkan.</td>
+                                <td colspan="7" class="text-center text-gray-500 italic py-10">Belum ada game yang ditambahkan.</td>
                             </tr>
                         <?php else: ?>
-                            <?php while ($g = $qGames->fetch_assoc()):
+                            <?php $no = $noAwal; while ($g = $qGames->fetch_assoc()):
                                 $platformBadge = [
                                     'PC'  => 'bg-[#0e1a2b] text-[#7cb3ff] border border-[#2b5a9c]',
                                     'PS4' => 'bg-[#0e1f15] text-[#4ade80] border border-[#2c7a45]',
@@ -243,6 +276,7 @@ $activePage = 'game';
                                 $badgeCls = $platformBadge[$g['platform']] ?? 'bg-[#252932] text-gray-300 border border-[#303541]';
                             ?>
                                 <tr class="border-b border-[#252932] hover:bg-[#14171d] transition-colors">
+                                    <td class="py-3 px-3 text-gray-400"><?= $no++ ?></td>
                                     <td class="py-3 px-3">
                                         <img src="<?= h($g['gambar']) ?>" alt="" class="w-10 h-10 object-cover rounded-md border border-[#303541] bg-[#0f1218]">
                                     </td>
@@ -254,11 +288,12 @@ $activePage = 'game';
                                     <td class="py-3 px-3 text-gray-400"><?= h($g['tipe']) ?></td>
                                     <td class="py-3 px-3">
                                         <div class="flex gap-2 items-center">
-                                            <a href="kelola_game.php?edit=<?= (int)$g['id'] ?>" class="bg-[#0e1a2b] hover:bg-[#122540] text-[#7cb3ff] border border-[#2b5a9c] px-3 py-1.5 rounded-md text-xs font-bold transition-colors">Edit</a>
+                                            <a href="kelola_game.php?edit=<?= (int)$g['id'] ?>&page=<?= (int)$page ?>" class="bg-[#0e1a2b] hover:bg-[#122540] text-[#7cb3ff] border border-[#2b5a9c] px-3 py-1.5 rounded-md text-xs font-bold transition-colors">Edit</a>
                                             <form method="post" onsubmit="return confirm('Yakin ingin menghapus game ini?');" class="m-0">
                                                 <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
                                                 <input type="hidden" name="aksi" value="hapus">
                                                 <input type="hidden" name="id" value="<?= (int)$g['id'] ?>">
+                                                <input type="hidden" name="page" value="<?= (int)$page ?>">
                                                 <button type="submit" class="bg-[#2b1216] hover:bg-[#3a1a1e] text-[#ff9b9b] border border-[#c93636] px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer">Hapus</button>
                                             </form>
                                         </div>
@@ -269,6 +304,90 @@ $activePage = 'game';
                     </tbody>
                 </table>
             </div>
+
+            <!-- ===================== PAGINATION ===================== -->
+            <?php if ($totalPages > 1): ?>
+                <?php
+                // Hitung range halaman yang ditampilkan (maks 5 tombol + prev/next)
+                $range = 2; // tampilkan 2 halaman sebelum & sesudah halaman aktif
+                $start = max(1, $page - $range);
+                $end   = min($totalPages, $page + $range);
+
+                // Base URL untuk pagination (pertahankan parameter lain jika ada)
+                $baseQuery = $_GET;
+                unset($baseQuery['page']);
+                $baseUrl = 'kelola_game.php' . ($baseQuery ? '?' . http_build_query($baseQuery) . '&' : '?');
+                ?>
+                <nav class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-label="Pagination">
+                    <div class="text-xs text-gray-400">
+                        Menampilkan <strong class="text-white"><?= $totalData ? $noAwal : 0 ?></strong>–<strong class="text-white"><?= min($noAwal + $perPage - 1, $totalData) ?></strong>
+                        dari <strong class="text-white"><?= $totalData ?></strong> game
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <!-- Tombol Sebelumnya -->
+                        <?php if ($page > 1): ?>
+                            <a href="<?= $baseUrl ?>page=<?= $page - 1 ?>"
+                               class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#252932] hover:bg-[#303541] border border-[#303541] text-white text-xs font-semibold transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                                Prev
+                            </a>
+                        <?php else: ?>
+                            <span class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#1a1d25] border border-[#252932] text-gray-600 text-xs font-semibold cursor-not-allowed">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                                Prev
+                            </span>
+                        <?php endif; ?>
+
+                        <!-- First Page + Ellipsis -->
+                        <?php if ($start > 1): ?>
+                            <a href="<?= $baseUrl ?>page=1"
+                               class="px-3 py-2 rounded-lg bg-[#252932] hover:bg-[#303541] border border-[#303541] text-white text-xs font-semibold transition-colors">1</a>
+                            <?php if ($start > 2): ?>
+                                <span class="px-2 py-2 text-gray-500 text-xs">…</span>
+                            <?php endif; ?>
+                        <?php endif; ?>
+
+                        <!-- Nomor Halaman -->
+                        <?php for ($i = $start; $i <= $end; $i++): ?>
+                            <?php if ($i === $page): ?>
+                                <span class="px-3 py-2 rounded-lg bg-gradient-to-r from-[#f59e0b] to-[#f97316] text-black text-xs font-bold shadow-md shadow-brand-accent/20">
+                                    <?= $i ?>
+                                </span>
+                            <?php else: ?>
+                                <a href="<?= $baseUrl ?>page=<?= $i ?>"
+                                   class="px-3 py-2 rounded-lg bg-[#252932] hover:bg-[#303541] border border-[#303541] text-white text-xs font-semibold transition-colors">
+                                    <?= $i ?>
+                                </a>
+                            <?php endif; ?>
+                        <?php endfor; ?>
+
+                        <!-- Ellipsis + Last Page -->
+                        <?php if ($end < $totalPages): ?>
+                            <?php if ($end < $totalPages - 1): ?>
+                                <span class="px-2 py-2 text-gray-500 text-xs">…</span>
+                            <?php endif; ?>
+                            <a href="<?= $baseUrl ?>page=<?= $totalPages ?>"
+                               class="px-3 py-2 rounded-lg bg-[#252932] hover:bg-[#303541] border border-[#303541] text-white text-xs font-semibold transition-colors"><?= $totalPages ?></a>
+                        <?php endif; ?>
+
+                        <!-- Tombol Berikutnya -->
+                        <?php if ($page < $totalPages): ?>
+                            <a href="<?= $baseUrl ?>page=<?= $page + 1 ?>"
+                               class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#252932] hover:bg-[#303541] border border-[#303541] text-white text-xs font-semibold transition-colors">
+                                Next
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                            </a>
+                        <?php else: ?>
+                            <span class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#1a1d25] border border-[#252932] text-gray-600 text-xs font-semibold cursor-not-allowed">
+                                Next
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                            </span>
+                        <?php endif; ?>
+                    </div>
+                </nav>
+            <?php endif; ?>
+
         </div>
 
     </main>
