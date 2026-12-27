@@ -2,7 +2,6 @@
 require_once __DIR__ . "/../app/config/koneksi.php";
 require_once __DIR__ . '/../app/config/pengaturan_perawatan.php';
 
-
 $infoPerawatan = getInfoPerawatanPelanggan($conn);
 
 date_default_timezone_set('Asia/Jakarta');
@@ -12,15 +11,16 @@ function h($v) { return htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8'
 
 const JENIS_PERANGKAT = ['PC', 'PS4', 'VIP PS5'];
 
-// Pastikan tabel billing_sesi punya kolom durasi_jam
+// Pastikan tabel billing_sesi punya kolom durasi_jam & durasi_menit
 $checkTabel = $conn->query("SHOW TABLES LIKE 'billing_sesi'");
 if ($checkTabel && $checkTabel->num_rows > 0) {
     $checkDurasi = $conn->query("SHOW COLUMNS FROM billing_sesi LIKE 'durasi_jam'");
     if ($checkDurasi && $checkDurasi->num_rows === 0) {
-        $conn->query("
-            ALTER TABLE billing_sesi
-            ADD COLUMN durasi_jam INT DEFAULT NULL AFTER tarif_per_jam
-        ");
+        $conn->query("ALTER TABLE billing_sesi ADD COLUMN durasi_jam INT DEFAULT NULL AFTER tarif_per_jam");
+    }
+    $checkMenit = $conn->query("SHOW COLUMNS FROM billing_sesi LIKE 'durasi_menit'");
+    if ($checkMenit && $checkMenit->num_rows === 0) {
+        $conn->query("ALTER TABLE billing_sesi ADD COLUMN durasi_menit INT DEFAULT 0 AFTER durasi_jam");
     }
 }
 
@@ -30,7 +30,8 @@ $sql = "
         p.id, p.kode, p.nama, p.jenis, p.status,
         b.id AS sesi_id,
         b.waktu_mulai,
-        b.durasi_jam
+        b.durasi_jam,
+        b.durasi_menit
     FROM perangkat p
     LEFT JOIN billing_sesi b
         ON b.perangkat_id = p.id AND b.status = 'Berjalan'
@@ -100,25 +101,67 @@ body { font-family: Arial, sans-serif; overflow-x: hidden; }
 a { color: inherit; text-decoration: none; }
 .kt-live .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
 
-/* Collapse */
 .kt-section.is-collapsed .kt-section-body { display: none; }
 .kt-section.is-collapsed .kt-chevron { transform: rotate(-90deg); }
 .kt-section.is-collapsed .kt-section-head { border-bottom: none; margin-bottom: 0; padding-bottom: 1rem; }
 
-/* Device Card */
-.dev { transition: transform .2s, box-shadow .2s; }
-.dev-tersedia { background: #0e1f15; border-color: #2c7a45; }
-.dev-dipakai { background: #2b1216; border-color: #c93636; box-shadow: 0 0 0 1px #c93636 inset, 0 4px 24px rgba(201,54,54,.2); }
-.dev-perawatan { background: #2b2414; border-color: #f0a52b; }
+/* ===================== DEVICE CARD COLOR ===================== */
+.dev { transition: transform .2s, box-shadow .2s, background .3s, border-color .3s; }
 
+/* 🟢 Tersedia → HIJAU */
+.dev-tersedia {
+    background: #0e1f15;
+    border-color: #2c7a45;
+}
+
+/* 🔵 Digunakan (waktu berjalan) → BIRU */
+.dev-dipakai {
+    background: #0e1b2e;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 1px #2563eb inset, 0 4px 24px rgba(37, 99, 235, .25);
+}
+
+/* 🔴 Habis / Terlambat → MERAH */
+.dev-dipakai.is-habis {
+    background: #2b1216;
+    border-color: #c93636;
+    box-shadow: 0 0 0 1px #c93636 inset, 0 4px 24px rgba(201, 54, 54, .25);
+}
+
+/* 🟡 Perawatan → KUNING */
+.dev-perawatan {
+    background: #2b2414;
+    border-color: #f0a52b;
+}
+
+/* ===================== STATUS BADGE ===================== */
 .dev-status .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.dev-tersedia .dev-status { background: #16301f; color: #4ade80; }
-.dev-dipakai .dev-status { background: #3a1d20; color: #ff9b9b; }
-.dev-perawatan .dev-status { background: #3a2f1c; color: #ffce80; }
 
+.dev-tersedia .dev-status  { background: #16301f; color: #4ade80; } /* hijau */
+.dev-dipakai .dev-status   { background: #13264a; color: #7cb3ff; } /* biru */
+.dev-dipakai.is-habis .dev-status { background: #3a1d20; color: #ff9b9b; } /* merah */
+.dev-perawatan .dev-status { background: #3a2f1c; color: #ffce80; } /* kuning */
+
+/* ===================== TIMER ===================== */
 .dev-tersedia .dev-time, .dev-perawatan .dev-time { display: none; }
-.dev-time-value.stopwatch { text-shadow: 0 0 12px rgba(255,138,36,.4); }
-.dev-time-value.overtime { color: #ff4545 !important; text-shadow: 0 0 14px rgba(255,69,69,.6) !important; }
+
+/* Timer default: PUTIH (untuk kartu biru/Digunakan) */
+.dev-time-value { color: #ffffff; }
+.dev-dipakai .elapsed { color: #ffffff; }
+
+.dev-time-value.stopwatch { text-shadow: 0 0 12px rgba(255, 255, 255, .35); }
+
+/* Timer saat habis → MERAH + BERKEDIP */
+@keyframes blinkRed {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+}
+.dev-time-value.overtime {
+    color: #ff4545 !important;
+    text-shadow: 0 0 14px rgba(255, 69, 69, .7) !important;
+    animation: blinkRed 1s ease-in-out infinite;
+}
+
 .dev-tersedia .dev-msg { color: #7ed4a0; }
 .dev-perawatan .dev-msg { color: #ffce80; font-style: normal; }
 
@@ -134,8 +177,6 @@ $navActive = 'ketersediaan';
 $navBase   = '';
 include __DIR__ . '/navbar.php';
 ?>
-
-
 
 <main class="max-w-[1400px] mx-auto px-3 sm:px-6 lg:px-8 py-6 md:py-12">
 
@@ -161,7 +202,7 @@ include __DIR__ . '/navbar.php';
             <span class="text-[9px] md:text-xs text-[#b9bec9] uppercase tracking-wider font-semibold">Tersedia</span>
         </div>
         <div class="bg-[#1c2029] border border-[#303541] rounded-xl p-3 md:p-6 text-center">
-            <strong class="block text-xl md:text-4xl text-[#ff8a24] mb-0.5 md:mb-1"><?= (int)$total['dipakai'] ?></strong>
+            <strong class="block text-xl md:text-4xl text-[#7cb3ff] mb-0.5 md:mb-1"><?= (int)$total['dipakai'] ?></strong>
             <span class="text-[9px] md:text-xs text-[#b9bec9] uppercase tracking-wider font-semibold">Digunakan</span>
         </div>
         <div class="bg-[#1c2029] border border-[#303541] rounded-xl p-3 md:p-6 text-center">
@@ -174,13 +215,10 @@ include __DIR__ . '/navbar.php';
     <?php foreach ($perJenis as $jenis => $list):
         $r = $ringkasJenis[$jenis];
         $isPC = ($jenis === 'PC');
-        
-        // ✅ TENTUKAN JUMLAH KOLOM: PC & PS4 = 5, VIP PS5 = 3
         $gridCols = ($jenis === 'PC' || $jenis === 'PS4') ? 'grid-cols-5' : 'grid-cols-3';
     ?>
     <section class="kt-section bg-[#1a1d25] border border-[#303541] rounded-2xl mb-6 overflow-hidden shadow-lg">
-        
-        <!-- HEADER (Clickable) -->
+
         <div class="kt-section-head flex flex-col md:flex-row justify-between items-start md:items-center p-4 md:p-6 cursor-pointer select-none border-b-2 border-[#252932] hover:bg-[#252932]/30 transition-colors gap-3 md:gap-4">
             <h2 class="flex items-center justify-between w-full md:w-auto m-0 text-base md:text-xl font-bold">
                 <div class="flex items-center gap-2 md:gap-3">
@@ -196,19 +234,17 @@ include __DIR__ . '/navbar.php';
             <div class="flex flex-wrap items-center gap-1.5 md:gap-2 w-full md:w-auto">
                 <span class="text-[10px] md:text-xs px-2 md:px-3 py-1 rounded-full bg-[#252932] text-[#b9bec9] font-semibold">Total: <?= (int)$r['total'] ?></span>
                 <span class="text-[10px] md:text-xs px-2 md:px-3 py-1 rounded-full bg-[#16301f] text-[#4ade80] border border-[#2c7a45] font-semibold">Tersedia: <?= (int)$r['tersedia'] ?></span>
-                <span class="text-[10px] md:text-xs px-2 md:px-3 py-1 rounded-full bg-[#3a1d20] text-[#ff9b9b] border border-[#7a2c33] font-semibold">Digunakan: <?= (int)$r['dipakai'] ?></span>
+                <span class="text-[10px] md:text-xs px-2 md:px-3 py-1 rounded-full bg-[#13264a] text-[#7cb3ff] border border-[#2563eb] font-semibold">Digunakan: <?= (int)$r['dipakai'] ?></span>
                 <?php if ($r['perawatan'] > 0): ?>
                     <span class="text-[10px] md:text-xs px-2 md:px-3 py-1 rounded-full bg-[#3a2f1c] text-[#ffce80] border border-[#7a5f2c] font-semibold">Rusak: <?= (int)$r['perawatan'] ?></span>
                 <?php endif; ?>
             </div>
         </div>
 
-        <!-- BODY (Grid System) -->
         <div class="kt-section-body p-2 md:p-6 bg-[#151820]/50">
             <?php if (empty($list)): ?>
                 <div class="text-center p-6 text-[#8892a4] italic text-sm bg-[#151820] rounded-xl border border-dashed border-[#303541]">Belum ada perangkat <?= h($jenis) ?>.</div>
             <?php else: ?>
-                <!-- ✅ MENGGUNAKAN KOLOM DINAMIS (5 ATAU 3) -->
                 <div class="grid <?= $gridCols ?> gap-1.5 md:gap-4">
                 <?php foreach ($list as $p):
                     $aktif = !empty($p['sesi_id']);
@@ -226,15 +262,18 @@ include __DIR__ . '/navbar.php';
                         $label = $p['status'];
                     }
 
-                    $durasi = (int)($p['durasi_jam'] ?? 0);
+                    $durasiJam   = (int)($p['durasi_jam'] ?? 0);
+                    $durasiMenit = (int)($p['durasi_menit'] ?? 0);
+                    $durasiTotalMenit = $durasiJam * 60 + $durasiMenit;
+
                     $mulaiTs = $aktif ? strtotime($p['waktu_mulai']) : 0;
-                    $selesaiTs = ($aktif && $durasi > 0) ? $mulaiTs + ($durasi * 3600) : 0;
+                    $selesaiTs = ($aktif && $durasiTotalMenit > 0) ? $mulaiTs + ($durasiTotalMenit * 60) : 0;
+                    $sudahHabis = ($aktif && $durasiTotalMenit > 0 && time() >= $selesaiTs);
                 ?>
-                    <!-- Card Device: Dibuat sangat compact di HP untuk menyesuaikan 5 kolom -->
-                    <article class="dev <?= $kelas ?> rounded md:rounded-xl p-1.5 md:p-4 border md:border-2 flex flex-col hover:-translate-y-1"
+                    <article class="dev <?= $kelas ?> <?= $sudahHabis ? 'is-habis' : '' ?> rounded md:rounded-xl p-1.5 md:p-4 border md:border-2 flex flex-col hover:-translate-y-1"
                         <?php if ($aktif): ?>
                             data-start="<?= h($p['waktu_mulai']) ?>"
-                            data-durasi="<?= $durasi ?>"
+                            data-durasi-menit="<?= $durasiTotalMenit ?>"
                             data-pc="<?= $isPC ? '1' : '0' ?>"
                         <?php endif; ?>>
 
@@ -250,15 +289,13 @@ include __DIR__ . '/navbar.php';
                         <?php if ($aktif): ?>
                             <div class="mt-1 md:mt-3 p-1 md:p-4 rounded bg-black/30 text-center mt-auto">
                                 <div class="text-[6px] md:text-xs text-[#b9bec9] uppercase tracking-wider mb-0.5 md:mb-1 font-semibold truncate">
-                                    <?= $durasi > 0
+                                    <?= $durasiTotalMenit > 0
                                         ? ($isPC ? 'Sisa' : 'Waktu')
                                         : ($isPC ? 'Main' : 'Stopwatch') ?>
                                 </div>
-                                <!-- Timer: font disesuaikan agar muat di 5 kolom -->
-                                <div class="elapsed text-[9px] md:text-2xl font-bold text-white font-mono tabular-nums leading-tight <?= $isPC ? 'dev-time-value-pc' : 'dev-time-value-stopwatch' ?>">
+                                <div class="elapsed text-[9px] md:text-2xl font-bold font-mono tabular-nums leading-tight <?= $isPC ? 'dev-time-value-pc' : 'dev-time-value-stopwatch' ?>">
                                     --:--
                                 </div>
-                                <!-- Info Mulai/Selesai disembunyikan di mobile agar tidak sesak -->
                                 <div class="hidden md:block text-[11px] md:text-xs text-[#8892a4] mt-2">
                                     Mulai: <strong class="text-[#c4cbd8]"><?= date('H:i', $mulaiTs) ?></strong>
                                     <?php if ($selesaiTs > 0): ?>
@@ -279,11 +316,15 @@ include __DIR__ . '/navbar.php';
     </section>
     <?php endforeach; ?>
 
-    <!-- FOOTER NOTE -->
     <div class="text-center text-[#8892a4] text-[10px] md:text-sm mt-8 leading-relaxed bg-[#1a1d25] p-4 md:p-6 rounded-xl border border-[#303541]">
-        <p class="mb-1 md:mb-2"><strong class="text-white">PC</strong>: menampilkan sisa waktu.</p>
-        <p class="mb-1 md:mb-2"><strong class="text-white">PS4 / PS5</strong>: menampilkan countdown <code class="bg-black/30 px-1 py-0.5 rounded text-[#ff8a24]">HH:MM:SS</code>.</p>
-        <p class="mb-1 md:mb-2">Waktu habis = <span class="text-red-500 font-bold animate-pulse-fast">merah berkedip</span>.</p>
+        <p class="mb-1 md:mb-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#4ade80] mr-1"></span><strong class="text-white">Hijau</strong> = Tersedia &nbsp;·&nbsp;
+            <span class="inline-block w-2 h-2 rounded-full bg-[#2563eb] mr-1"></span><strong class="text-white">Biru</strong> = Digunakan &nbsp;·&nbsp;
+            <span class="inline-block w-2 h-2 rounded-full bg-[#c93636] mr-1"></span><strong class="text-white">Merah</strong> = Waktu Habis &nbsp;·&nbsp;
+            <span class="inline-block w-2 h-2 rounded-full bg-[#f0a52b] mr-1"></span><strong class="text-white">Kuning</strong> = Perawatan
+        </p>
+        <p class="mb-1 md:mb-2"><strong class="text-white">PC</strong>: menampilkan sisa waktu. <strong class="text-white">PS4 / PS5</strong>: countdown <code class="bg-black/30 px-1 py-0.5 rounded text-[#ff8a24]">HH:MM:SS</code>.</p>
+        <p class="mb-1 md:mb-2">Waktu habis = <span class="text-red-500 font-bold">00:00:00 / 0j 0m</span> dan <span class="text-red-500 font-bold">berkedip merah</span>.</p>
     </div>
 
 </main>
@@ -320,15 +361,14 @@ include __DIR__ . '/navbar.php';
 
     function updateStopwatch() {
         var now = Date.now();
-        // Deteksi apakah layar HP (di bawah 768px)
-        var isMobile = window.innerWidth < 768; 
+        var isMobile = window.innerWidth < 768;
 
         document.querySelectorAll('[data-start]').forEach(function (el) {
             var startStr = el.dataset.start;
             if (!startStr) return;
 
-            var durasi = parseInt(el.dataset.durasi || '0', 10);
-            var isPC   = el.dataset.pc === '1';
+            var durasiMenit = parseInt(el.dataset.durasiMenit || '0', 10);
+            var isPC = el.dataset.pc === '1';
 
             var start = new Date(startStr.replace(' ', 'T') + '+07:00').getTime();
             var elapsed = Math.max(0, Math.floor((now - start) / 1000));
@@ -336,42 +376,46 @@ include __DIR__ . '/navbar.php';
             var target = el.querySelector('.elapsed');
             if (!target) return;
 
-            if (durasi > 0) {
-                var totalSec = durasi * 3600;
+            if (durasiMenit > 0) {
+                var totalSec = durasiMenit * 60;
                 var remaining = totalSec - elapsed;
-                var absSec = Math.abs(remaining);
-                var h = Math.floor(absSec / 3600);
-                var m = Math.floor((absSec % 3600) / 60);
-                var s = absSec % 60;
 
-                if (remaining < 0) {
+                // ✅ WAKTU HABIS → 00:00:00 / 0j 0m + kartu merah + timer merah kedip
+                if (remaining <= 0) {
+                    el.classList.add('is-habis');
                     target.classList.add('overtime');
-                } else {
-                    target.classList.remove('overtime');
+                    if (isPC) {
+                        target.textContent = '0j 0m';
+                    } else {
+                        target.textContent = '00:00:00';
+                    }
+                    return;
                 }
+
+                // Masih berjalan → kartu biru, timer PUTIH
+                el.classList.remove('is-habis');
+                target.classList.remove('overtime');
+
+                var h = Math.floor(remaining / 3600);
+                var m = Math.floor((remaining % 3600) / 60);
+                var s = remaining % 60;
 
                 if (isPC) {
-                    // ✅ Singkat teks jika di HP agar tidak merusak layout 5 kolom
-                    if (isMobile) {
-                        target.textContent = (remaining >= 0 ? '' : '-') + h + 'j ' + m + 'm';
-                    } else {
-                        target.textContent = (remaining >= 0 ? 'Sisa ' : 'Lebih ') + h + ' jam ' + m + ' menit';
-                    }
+                    target.textContent = (isMobile ? '' : 'Sisa ') + h + 'j ' + m + 'm';
                 } else {
-                    var sign = remaining >= 0 ? '' : '-';
-                    target.textContent = sign + pad(h) + ':' + pad(m) + ':' + pad(s);
+                    target.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
                 }
             } else {
+                // Stopwatch (tanpa durasi) → kartu biru, timer PUTIH
                 var h2 = Math.floor(elapsed / 3600);
                 var m2 = Math.floor((elapsed % 3600) / 60);
                 var s2 = elapsed % 60;
 
+                el.classList.remove('is-habis');
+                target.classList.remove('overtime');
+
                 if (isPC) {
-                    if (isMobile) {
-                        target.textContent = h2 + 'j ' + m2 + 'm';
-                    } else {
-                        target.textContent = h2 + ' jam ' + m2 + ' menit';
-                    }
+                    target.textContent = h2 + 'j ' + m2 + 'm';
                 } else {
                     target.textContent = pad(h2) + ':' + pad(m2) + ':' + pad(s2);
                 }

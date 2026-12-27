@@ -690,11 +690,11 @@ if ($checkTabel && $checkTabel->num_rows > 0) {
                 <img src="assets/foto/vip.webp" alt="Ruang gaming" loading="lazy" class="absolute inset-0 w-full h-full object-cover">
             </div>
             <span class="inline-block bg-[#ff8a24]/20 text-[#ff8a24] px-2 md:px-3 py-1 rounded-full text-[8px] md:text-xs font-bold mb-1 md:mb-3 self-start">3 Ruang VIP</span>
-            <?php if (!$vipAktif): ?>
-                <span class="inline-block bg-[#c93636]/20 text-[#ff9b9b] border border-[#c93636]/40 px-2 md:px-3 py-1 rounded-full text-[8px] md:text-xs font-bold mb-1 md:mb-3 self-start">
+           <?php if (!$vipAktif): ?>
+               <!-- <span class="inline-block bg-[#c93636]/20 text-[#ff9b9b] border border-[#c93636]/40 px-2 md:px-3 py-1 rounded-full text-[8px] md:text-xs font-bold mb-1 md:mb-3 self-start">
                     Sementara Tidak Tersedia
-                </span>
-            <?php endif; ?>
+                </span>-->
+            <?php endif; ?> 
             <h3 class="text-[11px] md:text-xl font-bold text-white mb-1 md:mb-2 leading-tight">VIP PS5</h3>
             <p class="text-[9px] md:text-sm text-gray-400 mb-3 md:mb-6 flex-grow line-clamp-3 md:line-clamp-none">Nikmati pengalaman bermain di ruang privat dengan fasilitas yang lebih eksklusif.</p>
             <button type="button" class="mt-auto w-full py-1.5 md:py-3 bg-gradient-to-r from-[#ff8a24] to-[#ffab60] text-black font-extrabold text-[10px] md:text-base rounded-md md:rounded-lg hover:brightness-110 transition-all" data-modal="modalPS5">Lihat Detail</button>
@@ -984,12 +984,11 @@ tampilkanGame('game-ps5', 'Game PlayStation 5',  $daftarGameDb['PS5'], true);
         <h2 id="modalPC-title">PC Gaming</h2>
         <p style="color:#b9bec9;font-size:14px;margin-bottom:10px;">Total 10 unit workstation gaming siap pakai.</p>
         <ul>
-            <li>Prosesor Intel Core i5 / Ryzen 5</li>
-            <li>RAM 16 GB DDR4</li>
-            <li>GPU RTX 3060 / setara</li>
-            <li>Monitor 24" 144 Hz</li>
-            <li>Headset gaming + keyboard mekanik</li>
-            <li>Koneksi internet fiber</li>
+            <li>RAM 32 GB</li>
+            <li>With RTX 5050</li>
+            <li>240 Hz</li>
+            <li>Premium Gaming Gear</li>
+            <li>5v5 Esports Room</li>
         </ul>
     </div>
 </div>
@@ -1001,7 +1000,7 @@ tampilkanGame('game-ps5', 'Game PlayStation 5',  $daftarGameDb['PS5'], true);
         <p style="color:#b9bec9;font-size:14px;margin-bottom:10px;">Total 10 unit, cocok untuk mabar bareng teman.</p>
         <ul>
             <li>Konsol PS4 Pro 1 TB</li>
-            <li>2 DualShock 4 (bisa tambah)</li>
+            <li>2 DualShock</li>
             <li>TV LED 43 inci</li>
             <li>Sofa 2 tempat duduk</li>
             <li>Koleksi game fisik &amp; digital</li>
@@ -1018,7 +1017,7 @@ tampilkanGame('game-ps5', 'Game PlayStation 5',  $daftarGameDb['PS5'], true);
         <ul>
             <li>Konsol PlayStation 5</li>
             <li>TV LED 50 inci</li>
-            <li>2 DualSense (bisa tambah)</li>
+            <li>2 DualSense</li>
             <li>Sofa 3 tempat duduk</li>
             <li>Akses Netflix</li>
             <li>Ruangan ber-AC &amp; privat</li>

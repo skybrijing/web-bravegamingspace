@@ -53,6 +53,17 @@ $bookingMenunggu = $bookingMenunggu ?? 0;
         <div class="border-t border-[#303541] my-4"></div>
 
         <!-- Monitoring Publik -->
+         <a href="pengaturan_akun.php"
+   class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all
+          <?= ($activePage ?? '') === 'pengaturan_akun'
+              ? 'bg-[#ff8a24]/15 text-[#ff8a24] font-bold border-l-4 border-[#ff8a24]'
+              : 'text-gray-400 hover:bg-[#252932] hover:text-white' ?>">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+    </svg>
+    <span>Pengaturan Akun</span>
+</a>
        
     </nav>
 
